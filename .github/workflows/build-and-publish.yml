@@ -45,7 +45,7 @@ jobs:
       - name: Check for new iDrive version
         if: github.event_name != 'push'
         id: check-version
-        uses: tyriis/docker-image-tag-exists@53a0dc68348ca252a240f17b46fe4e585378b257 # v2026.6.0
+        uses: tyriis/docker-image-tag-exists@b6d1ad558bfca1645cb0e651f6d5c9e699b9d8e0 # v2026.6.0
         with:
           registry: ghcr.io
           repository: ${{ github.repository }}

@@ -35,11 +35,8 @@ Data to be backuped should be located in `/path/to/backup`. It is mapped to `/so
 USERNAME=<myUserName>                              # adapt this to your needs
 CONFIG_PATH=/home/$USERNAME/docker/idrive/config   # adapt this to your needs
 mkdir -p $CONFIG_PATH
-touch $CONFIG_PATH/idrivecrontab.json
 docker run -d --name idrive \
-           -v $CONFIG_PATH/cache:/opt/IDriveForLinux/idriveIt/cache \
-           -v $CONFIG_PATH/user_profile:/opt/IDriveForLinux/idriveIt/user_profile \
-           -v $CONFIG_PATH/idrivecrontab.json:/opt/IDriveForLinux/idriveIt/idrivecrontab.json \
+           -v $CONFIG_PATH:/opt/IDriveForLinux/idriveIt \
            -v /path/to/backup:/source/1:ro \
            -e TZ="Etc/UTC" \
            snorre0815/idrive-docker:latest
@@ -52,9 +49,8 @@ docker compose up -d idrive
 ```
 
 ### Optional: Run with docker-compose bind mounts instead of docker volumes
-Adapt the mounts in the compose file `docker-compose-mounts.yml` to your needs. Take a note of the location of the `idrivecrontab.json` file. This has to be created before the start of the container. 
+Adapt the mounts in the compose file `docker-compose-mounts.yml` to your needs.
 ```shell
-touch </path/to/config>/idrivecrontab.json
 docker compose --file docker-compose-mounts.yml up -d idrive
 ```
 
@@ -75,6 +71,12 @@ The login and settings are stored persistent in the volume or the bind mounts.
 
 ## Backup configuration
 The configuration and operation of backup and restore can be done in the IDrive GUI. Help can be found on the [IDrive FAQs](https://www.idrive.com/faq_linux#linuxWeb2) for Linux.
+
+## Upgrade to IDrive version 3.18
+IDrive 3.18 keeps the login, settings and schedule in `.config/idrive` instead of `user_profile`, `cache` and `idrivecrontab.json`. The container moves them at the first start.
+
+- If you mount `cache`, `user_profile` and `idrivecrontab.json` separately, mount the folder that contains them to `/opt/IDriveForLinux/idriveIt` instead. The container does not start until then.
+- If you already use an older 3.18.0 image, your settings are only inside the container. Copy them out before you recreate it: `docker cp idrive:/root/.config/idrive ./idrive-config`
 
 ## Migration from IDrive version 2.x
 If you had the old version 2.x (latest was 2.38) running, you have to migrate the configuration to the new 3.x version. To do this, first you have to use the new image and then run `docker exec -it idrive ./idrive --account-setting`.

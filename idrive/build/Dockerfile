@@ -49,13 +49,14 @@ RUN curl -o idriveforlinux.bin ${IDRIVE_URL} && \
     # Cleanup \
     rm idriveforlinux.bin && \
     rm -rf /opt/IDriveForLinux/bin/Idrivelib/dependencies/pkg && \
-    # Link idrivecron \
-    ln -s /opt/IDriveForLinux/bin/idrive /etc/idrivecron && \
+    # IDrive starts scheduled jobs without LD_LIBRARY_PATH: register its libraries for ARM \
+    echo /opt/IDriveForLinux/bin/Idrivelib/dependencies/python/lib > /etc/ld.so.conf.d/idrive.conf && \
+    ldconfig && \
+    # IDrive 3.18 keeps login, settings and schedule in /root/.config/idrive: put that on the volume \
+    rm -rf /root/.config && \
+    ln -s /opt/IDriveForLinux/idriveIt/.config /root/.config && \
     # Create a backup of /opt/IDriveForLinux/idriveIt in case a bind mount is used or binaries get corrupt or outdated \
-    cp -a /opt/IDriveForLinux/idriveIt /opt/IDriveForLinux/idriveIt.orig && \
-    # Touch IDrive crontab on volume & link it to /etc \
-    touch /opt/IDriveForLinux/idriveIt/idrivecrontab.json && \
-    ln -s /opt/IDriveForLinux/idriveIt/idrivecrontab.json /etc/idrivecrontab.json
+    cp -a /opt/IDriveForLinux/idriveIt /opt/IDriveForLinux/idriveIt.orig
 
 
 # Set LD_LIBRARY_PATH (needed for ARM64 image)
